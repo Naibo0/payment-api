@@ -1,10 +1,6 @@
 package de.atruvia.paymentapi.controller;
 
-import de.atruvia.paymentapi.domain.Account;
-import de.atruvia.paymentapi.dto.AccountResponse;
-import de.atruvia.paymentapi.dto.CreateAccountRequest;
-import de.atruvia.paymentapi.dto.PaymentRequest;
-import de.atruvia.paymentapi.dto.PaymentResponse;
+import de.atruvia.paymentapi.dto.*;
 import de.atruvia.paymentapi.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,6 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -43,5 +42,12 @@ public class AccountController {
             @Valid @RequestBody PaymentRequest request){
         PaymentResponse response = accountService.debitAccount(id, request);
         return  ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}/transactions")
+    public ResponseEntity<Page<TransactionResponse>> getAccountTransactions(
+            @PathVariable Long id,
+            @PageableDefault Pageable pageable){
+        return ResponseEntity.ok(accountService.getTransactionsForAccount(id, pageable));
     }
 }

@@ -6,12 +6,15 @@ import de.atruvia.paymentapi.dto.AccountResponse;
 import de.atruvia.paymentapi.dto.CreateAccountRequest;
 import de.atruvia.paymentapi.dto.PaymentResponse;
 import de.atruvia.paymentapi.dto.PaymentRequest;
+import de.atruvia.paymentapi.dto.TransactionResponse;
 import de.atruvia.paymentapi.exception.AccountNotFoundException;
 import de.atruvia.paymentapi.exception.InsufficientFundsException;
 import de.atruvia.paymentapi.repository.AccountRepository;
 import de.atruvia.paymentapi.repository.PaymentTransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class AccountService {
@@ -73,5 +76,20 @@ public class AccountService {
                 savedTx.getReference(),
                 account.getBalanceCents()
                 );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TransactionResponse> getTransactionsForAccount(Long accountId, Pageable pageable){
+        if(!accountRepository.existsById(accountId)){
+            throw new AccountNotFoundException(accountId);
+        }
+        return paymentTransactionRepository.findByAccountIdOrderByCreatedAtDesc(accountId, pageable)
+                .map(tx -> new TransactionResponse(
+                        tx.getId(),
+                        tx.getAccountId(),
+                        tx.getAmountCents(),
+                        tx.getReference(),
+                        tx.getCreatedAt()
+                ));
     }
 }

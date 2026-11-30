@@ -13,3 +13,6 @@ CREATE TABLE IF NOT EXISTS payment_transactions (
     reference VARCHAR(255),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_transactions_account_created
+    ON payment_transactions(account_id, created_at DESC);
